@@ -1,0 +1,6 @@
+{
+  "name": "AI 가계부 (Smart AI Budget)",
+  "description": "구글 계정 연동, 예산 관리, 그리고 Gemini AI를 통한 스마트 지출 분석 기능을 제공하는 프리미엄 가계부 앱입니다.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

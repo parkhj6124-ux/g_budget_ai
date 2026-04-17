@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  
+  --color-bg-main: #F9FAFB;
+  --color-surface: #FFFFFF;
+  --color-primary: #2563EB;
+  --color-success: #10B981;
+  --color-danger: #EF4444;
+  --color-warning: #F59E0B;
+  --color-text-main: #1F2937;
+  --color-text-muted: #6B7280;
+  --color-border-main: #E5E7EB;
+}
+
+@layer base {
+  body {
+    @apply bg-bg-main text-text-main font-sans;
+  }
+}
+
+@layer components {
+  .card-minimal {
+    @apply bg-surface border border-border-main rounded-[24px] p-6 shadow-sm;
+  }
+  
+  .btn-primary-minimal {
+    @apply bg-primary text-white font-bold py-4 px-6 rounded-xl shadow-lg shadow-blue-100 hover:bg-blue-700 transition-all active:scale-[0.98] disabled:bg-neutral-200 disabled:shadow-none;
+  }
+  
+  .input-minimal {
+    @apply w-full bg-neutral-50 border border-border-main p-4 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary/10 transition-all;
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and settings",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "monthlyBudget": { "type": "number", "description": "User's set monthly budget" },
+        "dailyBudget": { "type": "number", "description": "User's set daily budget" },
+        "categoryBudgets": { "type": "object", "description": "Map of category names to budget amounts" },
+        "currency": { "type": "string", "description": "Display currency symbol" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "A single financial entry (income or expense)",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "ID of the user who owns this transaction" },
+        "type": { "type": "string", "enum": ["income", "expense"] },
+        "category": { "type": "string", "description": "e.g., Food, Transport, Salary" },
+        "amount": { "type": "number" },
+        "memo": { "type": "string" },
+        "date": { "type": "string", "format": "date-time", "description": "ISO format date" },
+        "icon": { "type": "string", "description": "Emoji identifier" }
+      },
+      "required": ["uid", "type", "category", "amount", "date"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Individual user document"
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "Collection of transactions for a specific user"
+    }
+  }
+}
