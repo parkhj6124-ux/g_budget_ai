@@ -9,10 +9,14 @@ export interface UserProfile {
   categoryBudgets?: Record<string, number>;
   currency?: string;
   role?: 'admin' | 'user';
+  notificationTime?: string; // HH:mm format
+  isNotificationEnabled?: boolean;
   customCategories?: {
     expense: { name: string, icon: string }[];
     income: { name: string, icon: string }[];
   };
+  weeklyReport?: string;
+  lastWeeklyReportDate?: string; // ISO format of the Sunday the report was generated
 }
 
 export interface Transaction {
@@ -24,6 +28,7 @@ export interface Transaction {
   memo?: string;
   date: string; // ISO format
   icon?: string;
+  isRecurring?: boolean;
 }
 
 export const CATEGORIES = {

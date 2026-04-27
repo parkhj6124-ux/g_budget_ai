@@ -8,8 +8,8 @@ export async function analyzeSpending(transactions: Transaction[], monthlyBudget
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || apiKey === "MY_GEMINI_API_KEY") {
-    console.error("Gemini API key is missing or using placeholder.");
-    return "AI 분석을 위한 API 키가 설정되지 않았습니다. 관리자에게 문의하거나 가이드에 따라 키를 설정해주세요.";
+    console.error("Gemini API key is missing or is using the placeholder.");
+    return "Gemini API 키가 설정되지 않았습니다. AI Studio의 'Secrets' 메뉴에서 GEMINI_API_KEY 값을 입력한 후, 하단의 'Restart Server' 버튼을 눌러주세요.";
   }
 
   const ai = new GoogleGenAI({ apiKey });
@@ -58,5 +58,48 @@ export async function analyzeSpending(transactions: Transaction[], monthlyBudget
   } catch (error) {
     console.error("Gemini Analysis Error:", error);
     return "AI 분석 중 오류가 발생했습니다. 네트워크 상태를 확인하거나 잠시 후 다시 시도해주세요.";
+  }
+}
+
+export async function generateWeeklyReport(transactions: Transaction[]) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey || apiKey === "MY_GEMINI_API_KEY" || transactions.length === 0) return null;
+
+  const ai = new GoogleGenAI({ apiKey });
+
+  const last7Days = transactions.filter(t => {
+    const diff = new Date().getTime() - new Date(t.date).getTime();
+    return diff <= 7 * 24 * 60 * 60 * 1000;
+  });
+
+  const total = last7Days.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+  const byCat = last7Days.filter(t => t.type === 'expense').reduce((acc: Record<string, number>, t) => {
+    acc[t.category] = (acc[t.category] || 0) + t.amount;
+    return acc;
+  }, {});
+
+  const prompt = `
+    가계부 데이터를 바탕으로 "주간 지출 리포트"를 작성해줘. 
+    형식:
+    1. 이번 주 지출 요약 (한 문장)
+    2. 지출 패턴 분석 (주요 카테고리 언급)
+    3. 다음 주를 위한 절약 팁 3가지 (번호 매겨서 상세히)
+
+    데이터 (최근 7일):
+    - 총 지출: ${total.toLocaleString()}원
+    - 카테고례별 지출: ${JSON.stringify(byCat)}
+    
+    친절하고 전문적인 금융 코치 말투로 한국어로 작성할 것. 마크다운 형식을 사용할 것.
+  `;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: "gemini-3-flash-preview",
+      contents: prompt,
+    });
+    return response.text;
+  } catch (error) {
+    console.error("Weekly Report Error:", error);
+    return null;
   }
 }
